@@ -1,0 +1,15 @@
+[project]
+id = "grabeleads"
+
+[auth]
+enabled = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[functions.start-scrape]
+verify_jwt = true
+
+[functions.redeem-code]
+verify_jwt = true
