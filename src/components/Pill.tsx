@@ -16,7 +16,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium',
+        'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium',
         variant === 'default' && 'bg-surface-2 text-muted',
         variant === 'outline' &&
           'border border-border bg-transparent text-text',
