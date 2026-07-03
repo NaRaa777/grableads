@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MapPin, Download, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react'
 import { Pill } from '@/components/Pill'
-import { LiveDemo } from '@/components/LiveDemo'
+import { AppPreview } from '@/components/AppPreview'
 import { StatCard } from '@/components/StatCard'
 import { FadeIn } from '@/components/FadeIn'
 import { MarketingHeader } from '@/components/layout/MarketingHeader'
@@ -98,18 +98,19 @@ export function LandingPage() {
           <FadeIn parallax={0.05}>
             <div className="mb-8 text-center sm:mb-10">
               <Pill variant="accent" className="mb-4">
-                DÉMO INTERACTIVE
+                APERÇU DE L&apos;APP
               </Pill>
               <h2 className="font-display text-2xl font-bold sm:text-3xl">
-                Voyez le produit en action
+                Votre espace de scraping une fois connecté
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm text-muted sm:text-base">
-                Même interface que votre dashboard — testez sans créer de compte.
+                Interface réelle du dashboard — lancez la démo interactive ci-dessous
+                sans créer de compte.
               </p>
             </div>
           </FadeIn>
           <FadeIn delay={150}>
-            <LiveDemo />
+            <AppPreview />
           </FadeIn>
         </section>
 
