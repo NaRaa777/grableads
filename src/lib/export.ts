@@ -22,12 +22,12 @@ function leadToRow(lead: Lead) {
   }
 }
 
-export function exportLeadsCsv(leads: Lead[], filename = 'grabeleads-leads.csv') {
+export function exportLeadsCsv(leads: Lead[], filename = 'grableads-leads.csv') {
   const csv = Papa.unparse(leads.map(leadToRow))
   downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename)
 }
 
-export function exportLeadsXlsx(leads: Lead[], filename = 'grabeleads-leads.xlsx') {
+export function exportLeadsXlsx(leads: Lead[], filename = 'grableads-leads.xlsx') {
   const ws = XLSX.utils.json_to_sheet(leads.map(leadToRow))
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Leads')

@@ -30,11 +30,17 @@ export function LiveDemo() {
     )
   }, [deptSearch])
 
-  const markers = useMemo(
+  const mapLeads = useMemo(
     () =>
       leads
         .filter((l) => l.lat != null && l.lng != null)
-        .map((l) => ({ id: l.id, lat: l.lat!, lng: l.lng! })),
+        .map((l) => ({
+          id: l.id,
+          lat: l.lat!,
+          lng: l.lng!,
+          name: l.business_name,
+          status: l.email_status,
+        })),
     [leads],
   )
 
@@ -279,9 +285,14 @@ export function LiveDemo() {
 
         <FranceMap
           selectedDepartments={selectedDepts}
-          markers={markers}
+          leads={mapLeads}
           interactive
-          height="200px"
+          height="320px"
+          focusMode={
+            running ? 'search' : selectedDepts.length > 0 ? 'selection' : 'idle'
+          }
+          onDepartmentToggle={running ? undefined : toggleDept}
+          autoFitMarkers={false}
         />
 
         <div className="grid gap-4 sm:grid-cols-2">

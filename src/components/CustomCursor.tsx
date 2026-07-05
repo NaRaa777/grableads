@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 export function CustomCursor() {
+  const { pathname } = useLocation()
   const ringRef = useRef<HTMLDivElement>(null)
   const dotRef = useRef<HTMLDivElement>(null)
-  const pos = useRef({ x: 0, y: 0 })
+  const dotPos = useRef({ x: 0, y: 0 })
+  const ringPos = useRef({ x: 0, y: 0 })
   const target = useRef({ x: 0, y: 0 })
   const hovering = useRef(false)
   const clicking = useRef(false)
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
+    if (pathname.startsWith('/app')) {
+      setEnabled(false)
+      document.body.classList.remove('custom-cursor-active')
+      return
+    }
+
     const finePointer = window.matchMedia('(pointer: fine)').matches
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -36,21 +45,27 @@ export function CustomCursor() {
     const onOver = (e: MouseEvent) => {
       const el = e.target as HTMLElement
       hovering.current = Boolean(
-        el.closest('a, button, [role="button"], input, textarea, select, label'),
+        el.closest('a, button, [role="button"], [data-cursor-hover]'),
       )
     }
 
     const tick = () => {
-      pos.current.x += (target.current.x - pos.current.x) * 0.18
-      pos.current.y += (target.current.y - pos.current.y) * 0.18
+      dotPos.current.x += (target.current.x - dotPos.current.x) * 0.45
+      dotPos.current.y += (target.current.y - dotPos.current.y) * 0.45
+      ringPos.current.x += (target.current.x - ringPos.current.x) * 0.14
+      ringPos.current.y += (target.current.y - ringPos.current.y) * 0.14
 
       const ring = ringRef.current
       const dot = dotRef.current
       if (ring && dot) {
-        const scale = clicking.current ? 0.85 : hovering.current ? 1.6 : 1
-        const dotScale = clicking.current ? 0.7 : 1
-        ring.style.transform = `translate(${pos.current.x}px, ${pos.current.y}px) translate(-50%, -50%) scale(${scale})`
-        dot.style.transform = `translate(${pos.current.x}px, ${pos.current.y}px) translate(-50%, -50%) scale(${dotScale})`
+        const ringScale = clicking.current ? 0.75 : hovering.current ? 1.35 : 1
+        const dotScale = clicking.current ? 0.5 : hovering.current ? 0 : 1
+
+        ring.style.transform = `translate(${ringPos.current.x}px, ${ringPos.current.y}px) translate(-50%, -50%) scale(${ringScale})`
+        dot.style.transform = `translate(${dotPos.current.x}px, ${dotPos.current.y}px) translate(-50%, -50%) scale(${dotScale})`
+
+        ring.dataset.hover = hovering.current ? 'true' : 'false'
+        ring.dataset.click = clicking.current ? 'true' : 'false'
       }
 
       raf = requestAnimationFrame(tick)
@@ -70,9 +85,9 @@ export function CustomCursor() {
       window.removeEventListener('mouseover', onOver)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [pathname])
 
-  if (!enabled) return null
+  if (!enabled || pathname.startsWith('/app')) return null
 
   return (
     <>

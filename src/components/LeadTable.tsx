@@ -17,6 +17,7 @@ interface LeadTableProps {
   showActions?: boolean
   compact?: boolean
   lockedFields?: boolean
+  animateRows?: boolean
   onExport?: () => void
 }
 
@@ -146,6 +147,7 @@ export function LeadTable({
   showActions = true,
   compact = false,
   lockedFields = false,
+  animateRows = true,
   onExport,
 }: LeadTableProps) {
   const [search, setSearch] = useState('')
@@ -317,9 +319,9 @@ export function LeadTable({
                   key={lead.id}
                   className={cn(
                     'border-b border-border/50 transition-colors hover:bg-surface-2/50',
-                    'fade-in-up',
+                    animateRows && 'fade-in-up',
                   )}
-                  style={{ animationDelay: `${i * 40}ms` }}
+                  style={animateRows ? { animationDelay: `${i * 40}ms` } : undefined}
                 >
                   <td className="max-w-[180px] truncate px-3 py-2.5 font-medium">
                     {lead.business_name}

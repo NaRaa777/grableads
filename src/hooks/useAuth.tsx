@@ -1,7 +1,9 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react'
@@ -26,19 +28,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = useCallback(async (userId: string) => {
     const { data } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .single()
     setProfile(data)
-  }
+  }, [])
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     const { data: { session: s } } = await supabase.auth.getSession()
     if (s?.user) await fetchProfile(s.user.id)
-  }
+  }, [fetchProfile])
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -53,7 +55,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       else setProfile(null)
     }
 
-    // Attend INITIAL_SESSION pour laisser detectSessionInUrl traiter le magic link
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, s) => {
@@ -81,19 +82,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [fetchProfile])
 
-  const signOut = async () => {
+  useEffect(() => {
+    if (!user) return
+
+    const channel = supabase
+      .channel(`profile:${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${user.id}`,
+        },
+        (payload) => {
+          setProfile(payload.new as Profile)
+        },
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [user?.id])
+
+  const signOut = useCallback(async () => {
     await supabase.auth.signOut()
     setProfile(null)
-  }
+  }, [])
+
+  const value = useMemo(
+    () => ({ user, session, profile, loading, refreshProfile, signOut }),
+    [user, session, profile, loading, refreshProfile, signOut],
+  )
 
   return (
-    <AuthContext.Provider
-      value={{ user, session, profile, loading, refreshProfile, signOut }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   )
 }
 

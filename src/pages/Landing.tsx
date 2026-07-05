@@ -7,9 +7,10 @@ import { FadeIn } from '@/components/FadeIn'
 import { MarketingHeader } from '@/components/layout/MarketingHeader'
 import { MarketingFooter } from '@/components/layout/MarketingFooter'
 import { useState } from 'react'
+import { FREE_WELCOME_CREDITS } from '@/lib/pricing'
 
 function EmailCapture({
-  buttonLabel = '500 crédits gratuits',
+  buttonLabel = `${FREE_WELCOME_CREDITS} crédits gratuits`,
 }: {
   buttonLabel?: string
 }) {
@@ -26,7 +27,7 @@ function EmailCapture({
           onChange={(e) => setEmail(e.target.value)}
         />
         <Link
-          to={`/connexion${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+          to={`/inscription${email ? `?email=${encodeURIComponent(email)}` : ''}`}
           className="btn-primary w-full shrink-0 text-center sm:w-auto"
         >
           {buttonLabel}
@@ -34,7 +35,7 @@ function EmailCapture({
         </Link>
       </div>
       <p className="mt-3 text-center text-xs leading-relaxed text-muted sm:text-left">
-        Sans mot de passe · Code à 6 chiffres par email · Sans carte bancaire
+        {FREE_WELCOME_CREDITS} crédits offerts · Sans carte bancaire
       </p>
     </div>
   )
@@ -185,7 +186,7 @@ export function LandingPage() {
                   Prêt à arrêter de chasser les leads à la main ?
                 </h2>
                 <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
-                  Inscrivez-vous, récupérez vos 500 crédits gratuits et scrapez
+                  Inscrivez-vous, récupérez vos {FREE_WELCOME_CREDITS} crédits gratuits et scrapez
                   une liste fraîche de contacts à démarcher.
                 </p>
                 <div className="mt-8">

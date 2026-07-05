@@ -109,8 +109,22 @@ export const DEPARTMENTS: Department[] = [
   { code: '976', name: 'Mayotte', lat: -12.83, lng: 45.17 },
 ]
 
+export function normalizeDeptCode(code: string | number): string {
+  const s = String(code).trim().toUpperCase()
+  if (s === '2A' || s === '2B') return s
+  if (/^\d+$/.test(s)) {
+    const n = parseInt(s, 10)
+    return n < 10 ? `0${n}` : String(n)
+  }
+  return s
+}
+
+export function isSameDeptCode(a: string, b: string): boolean {
+  return normalizeDeptCode(a) === normalizeDeptCode(b)
+}
+
 export function getDepartmentByCode(code: string): Department | undefined {
-  return DEPARTMENTS.find((d) => d.code === code)
+  return DEPARTMENTS.find((d) => isSameDeptCode(d.code, code))
 }
 
 export function getDepartmentLabel(code: string): string {

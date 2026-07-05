@@ -23,7 +23,7 @@ export function BrowserFrame({ children, className, live }: BrowserFrameProps) {
         </div>
         <div className="hidden min-w-0 flex-1 sm:block">
           <div className="mx-auto max-w-md rounded-lg bg-bg/50 px-4 py-1.5 text-center text-[11px] text-muted/80">
-            app.grabeleads.fr
+            app.grableads.fr
           </div>
         </div>
         {live && (

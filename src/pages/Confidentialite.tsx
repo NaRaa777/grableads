@@ -25,8 +25,8 @@ export function ConfidentialitePage() {
               Responsable du traitement
             </h2>
             <p>
-              GrabeLeads (« nous ») est responsable du traitement des données
-              personnelles collectées via la plateforme grabeleads.fr.
+              GrabLeads (« nous ») est responsable du traitement des données
+              personnelles collectées via la plateforme grableads.fr.
             </p>
           </section>
 
@@ -48,7 +48,7 @@ export function ConfidentialitePage() {
             </h2>
             <p>
               Les leads générés proviennent de données professionnelles publiques
-              accessibles via Google Maps et sources équivalentes. GrabeLeads est
+              accessibles via Google Maps et sources équivalentes. GrabLeads est
               destiné à la prospection B2B. Chaque contact professionnel dispose
               d&apos;un droit d&apos;opposition et de désinscription à tout
               moment.
@@ -76,10 +76,10 @@ export function ConfidentialitePage() {
               Vous disposez d&apos;un droit d&apos;accès, de rectification, de
               suppression, de limitation et d&apos;opposition. Contact :{' '}
               <a
-                href="mailto:contact@grabeleads.fr"
+                href="mailto:contact@grableads.fr"
                 className="font-medium text-accent hover:underline"
               >
-                contact@grabeleads.fr
+                contact@grableads.fr
               </a>
             </p>
           </section>

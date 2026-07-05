@@ -1,40 +1,32 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Logo } from '@/components/Logo'
-import { OtpInput } from '@/components/OtpInput'
-import { supabase, isSupabaseConfigured, getAuthRedirectUrl } from '@/lib/supabase'
+import { Loader2, ArrowRight } from 'lucide-react'
+import {
+  AuthSplitLayout,
+  AuthDivider,
+  GoogleButton,
+} from '@/components/auth/AuthSplitLayout'
+import { supabase, isSupabaseConfigured } from '@/lib/supabase'
+import { isValidEmail, translateAuthError } from '@/lib/auth'
 
 export function ConnexionPage() {
-  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const signupCode = searchParams.get('code') ?? ''
-  const [step, setStep] = useState<'email' | 'otp'>('email')
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
-  const [otp, setOtp] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [countdown, setCountdown] = useState(0)
 
-  useEffect(() => {
-    if (countdown <= 0) return
-    const t = setTimeout(() => setCountdown((c) => c - 1), 1000)
-    return () => clearTimeout(t)
-  }, [countdown])
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
 
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-          navigate('/app', { replace: true })
-        }
-      },
-    )
-    return () => subscription.unsubscribe()
-  }, [navigate])
-
-  const sendOtp = async () => {
-    if (!email.trim()) {
-      setError('Veuillez entrer votre adresse email.')
+    if (!isValidEmail(email)) {
+      setError('Veuillez entrer une adresse email valide.')
+      return
+    }
+    if (!password.trim()) {
+      setError('Veuillez entrer votre mot de passe.')
       return
     }
     if (!isSupabaseConfigured) {
@@ -43,164 +35,103 @@ export function ConnexionPage() {
     }
 
     setLoading(true)
-    setError('')
 
-    const { error: authError } = await supabase.auth.signInWithOtp({
+    const { error: authError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: getAuthRedirectUrl(),
-      },
+      password,
     })
 
     setLoading(false)
 
     if (authError) {
-      setError(authError.message)
+      setError(translateAuthError(authError.message))
       return
     }
 
-    setStep('otp')
-    setCountdown(60)
-  }
-
-  const verifyOtp = async (code: string) => {
-    setLoading(true)
-    setError('')
-
-    const { error: authError } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: code,
-      type: 'email',
-    })
-
-    setLoading(false)
-
-    if (authError) {
-      setError(
-        authError.message.includes('expired')
-          ? 'Code expiré. Demandez un nouveau code.'
-          : 'Code invalide. Vérifiez et réessayez.',
-      )
-      setOtp('')
-      return
-    }
-
-    if (signupCode) {
-      const { data: sessionData } = await supabase.auth.getSession()
-      const token = sessionData.session?.access_token
-      await supabase.functions.invoke('redeem-code', {
-        body: { code: signupCode },
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      })
-    }
-
-    navigate('/app')
-  }
-
-  const resend = async () => {
-    if (countdown > 0) return
-    await sendOtp()
+    navigate('/app', { replace: true })
   }
 
   return (
-    <div className="mesh-bg flex min-h-screen flex-col items-center justify-center px-4 py-12 pb-[max(3rem,env(safe-area-inset-bottom))]">
-      <div className="orb orb-accent left-1/4 top-20 h-64 w-64 -translate-x-1/2 opacity-40" aria-hidden="true" />
-
-      <Link to="/" className="relative mb-8 transition-opacity hover:opacity-90">
-        <Logo size="lg" />
-      </Link>
-
-      <div className="relative w-full max-w-md">
-        <p className="mb-6 text-center text-sm text-muted">
-          Connectez-vous pour continuer
+    <AuthSplitLayout
+      title="Bon retour"
+      subtitle="Connectez-vous à votre espace GrabLeads"
+      footer={
+        <p className="mt-6 text-center text-sm text-muted lg:text-left">
+          Pas encore de compte ?{' '}
+          <Link to="/inscription" className="font-medium text-accent hover:underline">
+            Créer un compte →
+          </Link>
         </p>
+      }
+    >
+      <GoogleButton />
+      <AuthDivider />
 
-        <div className="card-premium p-6 sm:p-8">
-          {step === 'email' ? (
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <div>
+          <label
+            htmlFor="login-email"
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"
+          >
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            placeholder="jean@marque.com"
+            className="input-field mt-2 min-h-12"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"
+            >
+              Mot de passe
+            </label>
+            <Link
+              to="/mot-de-passe-oublie"
+              className="text-xs text-accent hover:underline"
+            >
+              Mot de passe oublié ?
+            </Link>
+          </div>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            className="input-field mt-2 min-h-12"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-400" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="btn-primary w-full" disabled={loading}>
+          {loading ? (
             <>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                Adresse email
-              </label>
-              <input
-                type="email"
-                placeholder="vous@exemple.com"
-                className="input-field mt-2.5 min-h-12"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && sendOtp()}
-                autoFocus
-              />
-              {error && (
-                <p className="mt-3 text-sm text-red-400" role="alert">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                className="btn-primary mt-6 w-full"
-                onClick={sendOtp}
-                disabled={loading}
-              >
-                {loading ? 'Envoi…' : 'Recevoir le code de connexion →'}
-              </button>
-              <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-                Un code à 6 chiffres ou un lien magique sera envoyé à votre email.
-              </p>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Connexion…
             </>
           ) : (
             <>
-              <p className="text-center text-sm text-muted">
-                Code envoyé à{' '}
-                <span className="font-medium text-text">{email}</span>
-              </p>
-              <div className="mt-6">
-                <OtpInput
-                  value={otp}
-                  onChange={setOtp}
-                  onComplete={verifyOtp}
-                  disabled={loading}
-                  error={Boolean(error)}
-                />
-              </div>
-              {error && (
-                <p className="mt-3 text-center text-sm text-red-400" role="alert">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                className="mt-5 w-full text-center text-sm text-muted transition-colors hover:text-accent disabled:opacity-50"
-                onClick={resend}
-                disabled={countdown > 0 || loading}
-              >
-                {countdown > 0
-                  ? `Renvoyer le code (${countdown}s)`
-                  : 'Renvoyer le code'}
-              </button>
-              <button
-                type="button"
-                className="mt-2 w-full text-center text-xs text-muted transition-colors hover:text-text"
-                onClick={() => {
-                  setStep('email')
-                  setOtp('')
-                  setError('')
-                }}
-              >
-                Changer d&apos;email
-              </button>
+              Se connecter
+              <ArrowRight className="h-4 w-4" />
             </>
           )}
-        </div>
-      </div>
-
-      <p className="relative mt-8 max-w-sm text-center text-xs leading-relaxed text-muted">
-        Données professionnelles publiques · Prospection B2B avec désinscription
-        à tout moment ·{' '}
-        <Link to="/confidentialite" className="font-medium text-accent hover:underline">
-          Confidentialité
-        </Link>
-      </p>
-    </div>
+        </button>
+      </form>
+    </AuthSplitLayout>
   )
 }

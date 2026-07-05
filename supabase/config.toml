@@ -1,5 +1,5 @@
 [project]
-id = "grabeleads"
+id = "grableads"
 
 [auth]
 enabled = true

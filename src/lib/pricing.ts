@@ -1,3 +1,5 @@
+export const FREE_WELCOME_CREDITS = 100
+
 export interface PricingPlan {
   id: 'starter' | 'pro' | 'business'
   tier: string

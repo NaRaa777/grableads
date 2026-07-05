@@ -1,3 +1,4 @@
+/// <reference path="../deno.d.ts" />
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -73,7 +74,7 @@ Deno.serve(async (req) => {
       .eq('id', user.id)
       .single()
 
-    const newCredits = (profile?.credits ?? 500) + 500
+    const newCredits = (profile?.credits ?? 100) + 500
 
     await supabase
       .from('profiles')

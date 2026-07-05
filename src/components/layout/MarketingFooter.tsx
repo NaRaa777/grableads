@@ -1,7 +1,48 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
+import { scrollToHash, scrollToTop } from '@/lib/scroll'
+import { cn } from '@/lib/utils'
+
+const linkClass = 'text-muted transition-colors hover:text-text'
+
+function FooterAnchor({
+  href,
+  onNavigate,
+  children,
+}: {
+  href: string
+  onNavigate: (e: React.MouseEvent<HTMLAnchorElement>) => void
+  children: React.ReactNode
+}) {
+  return (
+    <a href={href} onClick={onNavigate} className={linkClass}>
+      {children}
+    </a>
+  )
+}
 
 export function MarketingFooter() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const goToDemo = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    if (location.pathname === '/') {
+      scrollToHash('demo')
+      return
+    }
+    navigate({ pathname: '/', hash: '#demo' })
+  }
+
+  const goToDemarrer = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    if (location.pathname === '/demarrer') {
+      scrollToTop()
+      return
+    }
+    navigate('/demarrer')
+  }
+
   return (
     <footer>
       <div className="page-container section-pad-sm pt-12">
@@ -18,19 +59,19 @@ export function MarketingFooter() {
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <a href="/#demo" className="text-muted transition-colors hover:text-text">
+                <FooterAnchor href="/#demo" onNavigate={goToDemo}>
                   Démo live
-                </a>
+                </FooterAnchor>
               </li>
               <li>
-                <Link to="/demarrer" className="text-muted transition-colors hover:text-text">
+                <FooterAnchor href="/demarrer" onNavigate={goToDemarrer}>
                   Tarifs
-                </Link>
+                </FooterAnchor>
               </li>
               <li>
-                <Link to="/demarrer" className="text-muted transition-colors hover:text-text">
+                <FooterAnchor href="/demarrer" onNavigate={goToDemarrer}>
                   Commencer
-                </Link>
+                </FooterAnchor>
               </li>
             </ul>
           </div>
@@ -40,20 +81,17 @@ export function MarketingFooter() {
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link to="/connexion" className="text-muted transition-colors hover:text-text">
+                <Link to="/connexion" className={linkClass}>
                   Se connecter
                 </Link>
               </li>
               <li>
-                <Link to="/demarrer" className="text-muted transition-colors hover:text-text">
+                <Link to="/inscription" className={linkClass}>
                   Créer un compte
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:contact@grabeleads.fr"
-                  className="text-muted transition-colors hover:text-text"
-                >
+                <a href="mailto:contact@grableads.fr" className={linkClass}>
                   Contact
                 </a>
               </li>
@@ -66,14 +104,16 @@ export function MarketingFooter() {
             </p>
             <Link
               to="/confidentialite"
-              className="mt-3 inline-flex text-sm font-medium text-accent transition-opacity hover:opacity-80"
+              className={cn(
+                'mt-3 inline-flex text-sm font-medium text-accent transition-opacity hover:opacity-80',
+              )}
             >
               Politique de confidentialité →
             </Link>
           </div>
         </div>
         <p className="mt-12 text-center text-xs text-muted/80">
-          GrabeLeads © 2026 · Tous droits réservés
+          GrabLeads © 2026 · Tous droits réservés
         </p>
       </div>
     </footer>

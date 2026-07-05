@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Lock, X } from 'lucide-react'
+import { FREE_WELCOME_CREDITS } from '@/lib/pricing'
 
 interface PaywallModalProps {
   open: boolean
@@ -27,17 +28,17 @@ export function PaywallModal({ open, onOpenChange, field }: PaywallModalProps) {
             Débloquez {field ? `le ${field}` : 'les coordonnées'}
           </Dialog.Title>
           <Dialog.Description className="mt-2 text-sm text-muted">
-            Les emails, numéros et sites sont réservés aux comptes GrabeLeads.
-            Créez un compte gratuit — 500 crédits offerts, sans carte bancaire.
+            Les emails, numéros et sites sont réservés aux comptes GrabLeads.
+            Créez un compte gratuit — {FREE_WELCOME_CREDITS} crédits offerts, sans carte bancaire.
           </Dialog.Description>
 
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Link
-              to="/connexion"
+              to="/inscription"
               className="btn-primary flex-1 text-center"
               onClick={() => onOpenChange(false)}
             >
-              500 crédits gratuits
+              {FREE_WELCOME_CREDITS} crédits gratuits
             </Link>
             <Link
               to="/demarrer"

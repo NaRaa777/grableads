@@ -2,7 +2,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { History, Coins, Settings, LogOut, Search } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/hooks/useAuth'
-import { useAppSession } from '@/hooks/useAppSession'
 import { formatCredits, cn } from '@/lib/utils'
 
 const navItems = [
@@ -14,7 +13,6 @@ const navItems = [
 
 export function AppLayout() {
   const { profile, signOut } = useAuth()
-  useAppSession()
 
   return (
     <div className="mesh-bg min-h-screen">
@@ -42,7 +40,7 @@ export function AppLayout() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/app/credits"
-              className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent shadow-[0_0_20px_-6px_rgba(46,230,166,0.4)] transition-[box-shadow,transform] hover:-translate-y-px sm:px-4 sm:text-sm"
+              className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent sm:px-4 sm:text-sm"
             >
               {formatCredits(profile?.credits ?? 0)}
               <span className="hidden min-[400px]:inline"> crédits</span>

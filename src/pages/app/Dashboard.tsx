@@ -17,7 +17,7 @@ const SCRAPE_COUNT = 30
 const QUICK_DEPARTMENTS = ['75', '69', '33', '59', '13', '31']
 
 export function DashboardPage() {
-  const { user, profile, refreshProfile } = useAuth()
+  const { profile, refreshProfile } = useAuth()
   const [query, setQuery] = useState('')
   const [selectedDepts, setSelectedDepts] = useState<string[]>([])
   const [deptSearch, setDeptSearch] = useState('')
@@ -39,11 +39,17 @@ export function DashboardPage() {
     )
   }, [deptSearch])
 
-  const markers = useMemo(
+  const mapLeads = useMemo(
     () =>
       leads
         .filter((l) => l.lat != null && l.lng != null)
-        .map((l) => ({ id: l.id, lat: l.lat!, lng: l.lng! })),
+        .map((l) => ({
+          id: l.id,
+          lat: l.lat!,
+          lng: l.lng!,
+          name: l.business_name,
+          status: l.email_status,
+        })),
     [leads],
   )
 
@@ -60,7 +66,50 @@ export function DashboardPage() {
     )
   }
 
+  const loadJobLeads = useCallback(async (jobId: string) => {
+    const { data, error } = await supabase
+      .from('leads')
+      .select('*')
+      .eq('job_id', jobId)
+      .order('created_at', { ascending: true })
+
+    if (error || !data) return
+
+    setLeads(data as Lead[])
+  }, [])
+
+  const syncJob = useCallback(
+    async (jobId: string) => {
+      const { data } = await supabase
+        .from('scrape_jobs')
+        .select('*')
+        .eq('id', jobId)
+        .single()
+
+      if (data) {
+        const jobData = data as ScrapeJob
+        setJob(jobData)
+        if (jobData.status === 'done') refreshProfile()
+      }
+
+      await loadJobLeads(jobId)
+    },
+    [loadJobLeads, refreshProfile],
+  )
+
   const subscribeToLeads = useCallback((jobId: string) => {
+    const upsertLead = (lead: Lead) => {
+      setLeads((prev) => {
+        const idx = prev.findIndex((l) => l.id === lead.id)
+        if (idx >= 0) {
+          const next = [...prev]
+          next[idx] = lead
+          return next
+        }
+        return [...prev, lead]
+      })
+    }
+
     const channel = supabase
       .channel(`leads:${jobId}`)
       .on(
@@ -69,11 +118,11 @@ export function DashboardPage() {
           event: 'INSERT',
           schema: 'public',
           table: 'leads',
-          filter: `job_id=eq.${jobId}`,
         },
         (payload) => {
-          setLeads((prev) => [...prev, payload.new as Lead])
-          refreshProfile()
+          const lead = payload.new as Lead
+          if (lead.job_id !== jobId) return
+          upsertLead(lead)
         },
       )
       .on(
@@ -82,14 +131,11 @@ export function DashboardPage() {
           event: 'UPDATE',
           schema: 'public',
           table: 'leads',
-          filter: `job_id=eq.${jobId}`,
         },
         (payload) => {
-          setLeads((prev) =>
-            prev.map((l) =>
-              l.id === (payload.new as Lead).id ? (payload.new as Lead) : l,
-            ),
-          )
+          const lead = payload.new as Lead
+          if (lead.job_id !== jobId) return
+          upsertLead(lead)
         },
       )
       .subscribe()
@@ -97,34 +143,12 @@ export function DashboardPage() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [refreshProfile])
-
-  useEffect(() => {
-    if (!user) return
-
-    const channel = supabase
-      .channel(`profile:${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'profiles',
-          filter: `id=eq.${user.id}`,
-        },
-        () => {
-          refreshProfile()
-        },
-      )
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [user, refreshProfile])
+  }, [])
 
   useEffect(() => {
     if (!job?.id) return
+
+    void loadJobLeads(job.id)
     const unsubLeads = subscribeToLeads(job.id)
 
     const jobChannel = supabase
@@ -141,6 +165,7 @@ export function DashboardPage() {
           setJob(payload.new as ScrapeJob)
           if ((payload.new as ScrapeJob).status === 'done') {
             refreshProfile()
+            void loadJobLeads(job.id)
           }
         },
       )
@@ -150,7 +175,18 @@ export function DashboardPage() {
       unsubLeads()
       supabase.removeChannel(jobChannel)
     }
-  }, [job?.id, subscribeToLeads, refreshProfile])
+  }, [job?.id, subscribeToLeads, loadJobLeads, refreshProfile])
+
+  const jobId = job?.id
+  const jobStatus = job?.status
+
+  useEffect(() => {
+    if (!jobId || jobStatus !== 'running') return
+
+    void syncJob(jobId)
+    const poll = setInterval(() => void syncJob(jobId), 2500)
+    return () => clearInterval(poll)
+  }, [jobId, jobStatus, syncJob])
 
   const startScrape = async () => {
     if (!query.trim()) {
@@ -405,9 +441,18 @@ export function DashboardPage() {
 
           <FranceMap
             selectedDepartments={selectedDepts}
-            markers={markers}
+            leads={mapLeads}
             interactive
-            height="200px"
+            height="320px"
+            focusMode={
+              isRunning
+                ? 'search'
+                : selectedDepts.length > 0
+                  ? 'selection'
+                  : 'idle'
+            }
+            onDepartmentToggle={isRunning ? undefined : toggleDept}
+            autoFitMarkers={false}
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -445,7 +490,8 @@ export function DashboardPage() {
 
           <LeadTable
             leads={leads}
-            onExport={() => exportLeadsCsv(leads, `grabeleads-${job?.id ?? 'export'}.csv`)}
+            animateRows={false}
+            onExport={() => exportLeadsCsv(leads, `grableads-${job?.id ?? 'export'}.csv`)}
           />
         </div>
       </BrowserFrame>

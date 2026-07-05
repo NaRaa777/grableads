@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 
@@ -27,8 +28,9 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
           >
             Connexion
           </Link>
-          <Link to="/demarrer" className="btn-primary px-4 py-2.5 text-xs sm:px-5 sm:text-sm">
+          <Link to="/inscription" className="btn-nav-cta group">
             Commencer
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </nav>
       </div>

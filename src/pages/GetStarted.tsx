@@ -6,7 +6,7 @@ import { PricingCard } from '@/components/PricingCard'
 
 import { MarketingFooter } from '@/components/layout/MarketingFooter'
 
-import { PRICING_PLANS } from '@/lib/pricing'
+import { PRICING_PLANS, FREE_WELCOME_CREDITS } from '@/lib/pricing'
 
 import { useState } from 'react'
 
@@ -82,7 +82,7 @@ export function GetStartedPage() {
 
 
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3 lg:gap-8">
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3 lg:gap-8">
 
           {PRICING_PLANS.map((plan) => (
 
@@ -122,7 +122,7 @@ export function GetStartedPage() {
 
           <p className="mt-2 text-sm leading-relaxed text-muted">
 
-            Scrapez vos 500 premiers leads avec emails, offerts. Sans carte
+            Scrapez vos {FREE_WELCOME_CREDITS} premiers leads avec emails, offerts. Sans carte
 
             bancaire.
 
@@ -146,13 +146,13 @@ export function GetStartedPage() {
 
             <Link
 
-              to={`/connexion${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+              to={`/inscription${email ? `?email=${encodeURIComponent(email)}` : ''}`}
 
               className="btn-primary shrink-0 text-center"
 
             >
 
-              500 crédits gratuits
+              {FREE_WELCOME_CREDITS} crédits gratuits
 
             </Link>
 
@@ -160,7 +160,7 @@ export function GetStartedPage() {
 
           <p className="mt-3 text-xs text-muted">
 
-            Sans mot de passe · Code à 6 chiffres par email · Sans carte bancaire
+            {FREE_WELCOME_CREDITS} crédits offerts · Sans carte bancaire
 
           </p>
 
@@ -234,7 +234,7 @@ export function GetStartedPage() {
 
             <Link
 
-              to={`/connexion?email=${encodeURIComponent(codeEmail)}&code=${encodeURIComponent(signupCode)}`}
+              to={`/inscription?email=${encodeURIComponent(codeEmail)}&code=${encodeURIComponent(signupCode)}`}
 
               className="btn-primary inline-flex w-full justify-center sm:w-auto"
 

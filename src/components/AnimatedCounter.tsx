@@ -24,6 +24,13 @@ export function AnimatedCounter({
 
     const start = prev.current
     const diff = value - start
+
+    if (Math.abs(diff) <= 2) {
+      setDisplay(value)
+      prev.current = value
+      return
+    }
+
     const startTime = performance.now()
 
     const tick = (now: number) => {

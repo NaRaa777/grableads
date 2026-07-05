@@ -75,7 +75,7 @@ export function Logo({ className, showText = true, size = 'md' }: LogoProps) {
       </svg>
       {showText && (
         <span className={cn('font-display font-bold tracking-tight', s.text)}>
-          Grabe<span className="text-accent">Leads</span>
+          Grab<span className="text-accent">Leads</span>
         </span>
       )}
     </div>

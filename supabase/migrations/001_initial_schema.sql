@@ -1,11 +1,11 @@
--- GrabeLeads schema
+-- GrabLeads schema
 create type public.job_status as enum ('running', 'done', 'failed');
 create type public.email_status as enum ('pending', 'checking', 'verified', 'invalid');
 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
-  credits int not null default 500,
+  credits int not null default 100,
   plan text not null default 'free',
   email_verification_api_key text,
   created_at timestamptz not null default now()
@@ -92,10 +92,10 @@ security definer set search_path = public
 as $$
 begin
   insert into public.profiles (id, email, credits, plan)
-  values (new.id, new.email, 500, 'free');
+  values (new.id, new.email, 100, 'free');
 
   insert into public.credit_transactions (user_id, delta, reason)
-  values (new.id, 500, 'Crédits de bienvenue');
+  values (new.id, 100, 'Crédits de bienvenue');
 
   return new;
 end;
