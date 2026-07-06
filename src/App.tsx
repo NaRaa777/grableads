@@ -13,15 +13,18 @@ import { DashboardPage } from '@/pages/app/Dashboard'
 import { HistoriquePage } from '@/pages/app/Historique'
 import { CreditsPage } from '@/pages/app/Credits'
 import { ParametresPage } from '@/pages/app/Parametres'
+import { ProspectsPage } from '@/pages/app/Prospects'
 import { CustomCursor } from '@/components/CustomCursor'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { ToastProvider } from '@/components/Toast'
 
 export default function App() {
   return (
     <BrowserRouter>
       <CustomCursor />
       <AuthProvider>
-        <ScrollToTop />
+        <ToastProvider>
+          <ScrollToTop />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/demarrer" element={<GetStartedPage />} />
@@ -42,11 +45,13 @@ export default function App() {
             }
           >
             <Route index element={<DashboardPage />} />
+            <Route path="prospects" element={<ProspectsPage />} />
             <Route path="historique" element={<HistoriquePage />} />
             <Route path="credits" element={<CreditsPage />} />
             <Route path="parametres" element={<ParametresPage />} />
           </Route>
         </Routes>
+        </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   )

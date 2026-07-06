@@ -1,11 +1,12 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { History, Coins, Settings, LogOut, Search } from 'lucide-react'
+import { History, Coins, Settings, LogOut, Search, Users } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/hooks/useAuth'
 import { formatCredits, cn } from '@/lib/utils'
 
 const navItems = [
   { to: '/app', label: 'Recherche', end: true, icon: Search },
+  { to: '/app/prospects', label: 'Prospects', icon: Users },
   { to: '/app/historique', label: 'Historique', icon: History },
   { to: '/app/credits', label: 'Crédits', icon: Coins },
   { to: '/app/parametres', label: 'Paramètres', icon: Settings },

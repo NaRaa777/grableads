@@ -3,8 +3,8 @@ import * as XLSX from 'xlsx'
 import type { Lead } from '@/types/database'
 import { getDepartmentLabel } from '@/lib/departments'
 
-function leadToRow(lead: Lead) {
-  return {
+function leadToRow(lead: Lead, includeAi = false) {
+  const row: Record<string, string | number> = {
     Entreprise: lead.business_name,
     Email: lead.email ?? '',
     Téléphone: lead.phone ?? '',
@@ -20,15 +20,29 @@ function leadToRow(lead: Lead) {
             ? 'Vérification'
             : 'En attente',
   }
+  if (includeAi) {
+    row['Score IA'] = lead.ai_score ?? ''
+    row['Raison score'] = lead.ai_score_reason ?? ''
+    row['Accroche IA'] = lead.ai_pitch ?? ''
+  }
+  return row
 }
 
-export function exportLeadsCsv(leads: Lead[], filename = 'grableads-leads.csv') {
-  const csv = Papa.unparse(leads.map(leadToRow))
+export function exportLeadsCsv(
+  leads: Lead[],
+  filename = 'grableads-leads.csv',
+  includeAi = false,
+) {
+  const csv = Papa.unparse(leads.map((l) => leadToRow(l, includeAi)))
   downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename)
 }
 
-export function exportLeadsXlsx(leads: Lead[], filename = 'grableads-leads.xlsx') {
-  const ws = XLSX.utils.json_to_sheet(leads.map(leadToRow))
+export function exportLeadsXlsx(
+  leads: Lead[],
+  filename = 'grableads-leads.xlsx',
+  includeAi = false,
+) {
+  const ws = XLSX.utils.json_to_sheet(leads.map((l) => leadToRow(l, includeAi)))
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Leads')
   XLSX.writeFile(wb, filename)

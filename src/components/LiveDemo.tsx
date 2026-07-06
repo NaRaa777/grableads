@@ -90,6 +90,10 @@ export function LiveDemo() {
           user_id: 'demo',
           ...generated,
           email_status: 'checking',
+          ai_score: null,
+          ai_score_reason: null,
+          ai_pitch: null,
+          ai_pitch_generated_at: null,
           created_at: new Date().toISOString(),
         }
 

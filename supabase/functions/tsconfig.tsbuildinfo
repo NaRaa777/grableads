@@ -1,1 +1,1 @@
-{"root":["./deno.d.ts","./redeem-code/index.ts","./start-scrape/index.ts","./start-scrape/provider.ts"],"version":"6.0.3"}
+{"root":["./deno.d.ts","./_shared/ai.ts","./generate-pitch/index.ts","./redeem-code/index.ts","./score-lead/index.ts","./start-scrape/index.ts","./start-scrape/provider.ts"],"version":"6.0.3"}

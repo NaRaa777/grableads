@@ -13,3 +13,9 @@ verify_jwt = true
 
 [functions.redeem-code]
 verify_jwt = true
+
+[functions.score-lead]
+verify_jwt = true
+
+[functions.generate-pitch]
+verify_jwt = true

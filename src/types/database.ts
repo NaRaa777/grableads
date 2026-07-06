@@ -6,6 +6,7 @@ export interface Profile {
   id: string
   email: string
   credits: number
+  ai_credits: number
   plan: Plan
   email_verification_api_key: string | null
   created_at: string
@@ -34,6 +35,10 @@ export interface Lead {
   lat: number | null
   lng: number | null
   email_status: EmailStatus
+  ai_score: number | null
+  ai_score_reason: string | null
+  ai_pitch: string | null
+  ai_pitch_generated_at: string | null
   created_at: string
 }
 
